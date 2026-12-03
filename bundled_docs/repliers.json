@@ -31,6 +31,24 @@
         "operationId": "getting-started-with-your-api",
         "parameters": [
           {
+            "name": "activeMaxListDate",
+            "in": "query",
+            "description": "Filters active listings that were listed on or before the supplied value. With <code>status=A&status=U</code> it applies to the active listings only; with <code>status=U</code> alone it is ignored. Date format: <code>YYYY-MM-DD</code>",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "activeMinListDate",
+            "in": "query",
+            "description": "Filters active listings that were listed on or after the supplied value. With <code>status=A&status=U</code> it applies to the active listings only; with <code>status=U</code> alone it is ignored. Date format: <code>YYYY-MM-DD</code>",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
             "name": "addressKey",
             "in": "query",
             "description": "The address key of the property. Please see the address object of a listing to understand how the address key is constructed",
