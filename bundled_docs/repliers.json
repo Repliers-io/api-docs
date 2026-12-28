@@ -17346,7 +17346,8 @@
           {
             "name": "estimateId",
             "in": "query",
-            "description": "If specified, filters estimates by estimateId",
+            "deprecated": true,
+            "description": "Deprecated - use <code>ulid</code> instead. If specified, filters estimates by estimateId.",
             "schema": {
               "type": "integer",
               "format": "int32"
@@ -17388,7 +17389,7 @@
           {
             "name": "ulid",
             "in": "query",
-            "description": "If specified, filters estimates by their ULID. Must be exactly 26 characters.",
+            "description": "If specified, returns only the estimate with this ULID. This is the recommended way to look up an estimate in new integrations. Must be exactly 26 characters.",
             "schema": {
               "type": "string",
               "minLength": 26,
@@ -17425,12 +17426,13 @@
                           "estimateId": {
                             "type": "integer",
                             "format": "int32",
-                            "example": 9611
+                            "example": 9611,
+                            "description": "The numeric ID of this estimate. Only needed as the path parameter of the /estimates/{estimateId} endpoints. Use <code>ulid</code> to identify and look up estimates in new integrations."
                           },
                           "ulid": {
                             "type": "string",
                             "example": "01J8Z3K4N5PQRSTUVWXYZ0AB1C",
-                            "description": "A ULID uniquely identifying this estimate."
+                            "description": "A ULID uniquely identifying this estimate. Store this value as the estimate's identifier in new integrations."
                           },
                           "clientId": {
                             "type": "integer",
@@ -17624,6 +17626,7 @@
           {
             "name": "estimateId",
             "in": "path",
+            "description": "The numeric ID of the estimate. ULIDs are not accepted here. If you store the estimate's <code>ulid</code>, call GET /estimates?ulid={ulid} first and use the estimateId it returns.",
             "schema": {
               "type": "integer",
               "format": "int32"
@@ -17795,6 +17798,7 @@
           {
             "name": "estimateId",
             "in": "path",
+            "description": "The numeric ID of the estimate. ULIDs are not accepted here. If you store the estimate's <code>ulid</code>, call GET /estimates?ulid={ulid} first and use the estimateId it returns.",
             "schema": {
               "type": "integer",
               "format": "int32"
@@ -17820,12 +17824,13 @@
       },
       "get": {
         "summary": "Get an estimate",
-        "description": "Returns a single estimate by its estimateId, including the property attributes it was created with and its value history.",
+        "description": "Returns a single estimate by its estimateId, including the property attributes it was created with and its value history.<br/><br/>New integrations should use GET /estimates?ulid={ulid} instead, which returns the same estimate data inside the <code>estimates</code> array.",
         "operationId": "get-an-estimate",
         "parameters": [
           {
             "name": "estimateId",
             "in": "path",
+            "description": "The numeric ID of the estimate. ULIDs are not accepted here. If you store the estimate's <code>ulid</code>, call GET /estimates?ulid={ulid} first and use the estimateId it returns.",
             "schema": {
               "type": "integer",
               "format": "int32"
@@ -17844,12 +17849,13 @@
                     "estimateId": {
                       "type": "integer",
                       "format": "int32",
-                      "example": 9611
+                      "example": 9611,
+                      "description": "The numeric ID of this estimate. Only needed as the path parameter of the /estimates/{estimateId} endpoints. Use <code>ulid</code> to identify and look up estimates in new integrations."
                     },
                     "ulid": {
                       "type": "string",
                       "example": "01J8Z3K4N5PQRSTUVWXYZ0AB1C",
-                      "description": "A ULID uniquely identifying this estimate."
+                      "description": "A ULID uniquely identifying this estimate. Store this value as the estimate's identifier in new integrations."
                     },
                     "clientId": {
                       "type": "integer",

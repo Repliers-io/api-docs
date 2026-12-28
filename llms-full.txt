@@ -1497,11 +1497,10 @@ Returns a list of property value estimates you've created. Useful for managing a
 | Name | Type | Description |
 |---|---|---|
 | clientId | integer (int32) | If specified, filters estimates by clientId |
-| estimateId | integer (int32) | If specified, filters estimates by estimateId |
 | pageNum | integer (int32) | The page number to return. For example, with 100 results per page, specifying pageNum=2 returns results 101–200. |
 | resultsPerPage | integer (int32) default: 100 | The number of estimates to return per page. |
 | sortBy | string enum: createdOnDesc, createdOnAsc, updatedOnDesc, updatedOnAsc | Sorts the results by creation or last update date. If not specified, no particular order is applied. |
-| ulid | string | If specified, filters estimates by their ULID. Must be exactly 26 characters. |
+| ulid | string | If specified, returns only the estimate with this ULID. This is the recommended way to look up an estimate in new integrations. Must be exactly 26 characters. |
 
 **Response (200):**
 
@@ -1512,8 +1511,8 @@ Returns a list of property value estimates you've created. Useful for managing a
 | pageSize | integer |  |
 | count | integer |  |
 | estimates | array[object] | The list of matching estimates. |
-| estimates[].estimateId | integer (int32) |  |
-| estimates[].ulid | string | A ULID uniquely identifying this estimate. |
+| estimates[].estimateId | integer (int32) | The numeric ID of this estimate. Only needed as the path parameter of the /estimates/{estimateId} endpoints. Use ulid to identify and look up estimates in new integrations. |
+| estimates[].ulid | string | A ULID uniquely identifying this estimate. Store this value as the estimate's identifier in new integrations. |
 | estimates[].clientId | integer (int32) |  |
 | estimates[].createdOn | string |  |
 | estimates[].updatedOn | string |  |
@@ -1535,7 +1534,7 @@ Updates an existing property value estimate with revised property attributes. Us
 
 | Name | Type | Description |
 |---|---|---|
-| estimateId | integer (int32) |  |
+| estimateId | integer (int32) | The numeric ID of the estimate. ULIDs are not accepted here. If you store the estimate's ulid, call GET /estimates?ulid={ulid} first and use the estimateId it returns. |
 
 **Request Body:**
 
@@ -1561,26 +1560,26 @@ Deletes a specific property value estimate.
 
 | Name | Type | Description |
 |---|---|---|
-| estimateId | integer (int32) |  |
+| estimateId | integer (int32) | The numeric ID of the estimate. ULIDs are not accepted here. If you store the estimate's ulid, call GET /estimates?ulid={ulid} first and use the estimateId it returns. |
 
 ---
 
 ### GET /estimates/{estimateId}
 
-Returns a single estimate by its estimateId, including the property attributes it was created with and its value history.
+Returns a single estimate by its estimateId, including the property attributes it was created with and its value history. New integrations should use GET /estimates?ulid={ulid} instead, which returns the same estimate data inside the estimates array.
 
 **Path Parameters:**
 
 | Name | Type | Description |
 |---|---|---|
-| estimateId | integer (int32) |  |
+| estimateId | integer (int32) | The numeric ID of the estimate. ULIDs are not accepted here. If you store the estimate's ulid, call GET /estimates?ulid={ulid} first and use the estimateId it returns. |
 
 **Response (200):**
 
 | Field | Type | Description |
 |---|---|---|
-| estimateId | integer (int32) |  |
-| ulid | string | A ULID uniquely identifying this estimate. |
+| estimateId | integer (int32) | The numeric ID of this estimate. Only needed as the path parameter of the /estimates/{estimateId} endpoints. Use ulid to identify and look up estimates in new integrations. |
+| ulid | string | A ULID uniquely identifying this estimate. Store this value as the estimate's identifier in new integrations. |
 | clientId | integer (int32) |  |
 | createdOn | string |  |
 | updatedOn | string |  |
