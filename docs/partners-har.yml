@@ -98,6 +98,43 @@ paths:
                         mobileView:
                           type: integer
                           description: Number of views from mobile clients on that date.
+                        agentName:
+                          type: string
+                          description: Name of the listing agent. Omitted if the agent is not found.
+                        officeMlsId:
+                          type: string
+                          description: MLS identifier of the listing agent's office. Omitted if not on record.
+                        address:
+                          $ref: "#/components/schemas/HarListingAddress"
+                        images:
+                          type: array
+                          description: The first image of the listing.
+                          items:
+                            type: string
+                        listDate:
+                          type:
+                            - string
+                            - "null"
+                          description: Date the listing was listed.
+                        soldDate:
+                          type:
+                            - string
+                            - "null"
+                          description: Date the listing was sold, if applicable.
+                        listPrice:
+                          type:
+                            - number
+                            - string
+                            - "null"
+                          description: List price of the listing.
+                        soldPrice:
+                          type:
+                            - number
+                            - string
+                            - "null"
+                          description: Sold price of the listing, if applicable.
+                        details:
+                          $ref: "#/components/schemas/HarListingDetails"
         "400":
           $ref: components.yml#/components/responses/BadRequest
         "401":
@@ -142,6 +179,15 @@ paths:
           schema:
             type: string
             maxLength: 100
+        - name: brokerType
+          in: query
+          description: Selects whether results are showings of your brokerage's listings (Listing) or showings conducted by your brokerage (Showing). Only applies when listingBoardAgentId and showingBoardAgentId are both supplied or both omitted; otherwise it is set automatically to match the one supplied. Defaults to Listing.
+          schema:
+            type: string
+            enum:
+              - Listing
+              - Showing
+            default: Listing
         - name: sortBy
           in: query
           description: "Sorts results by a column, optionally with a direction suffix of :asc or :desc. The direction defaults to :asc when omitted. If sortBy is not specified, results are sorted by showingDate:desc. Allowed columns: listingkey, showingId, saComments, showingDate, showingStartTime, showingEndTime, showingType, showingStatus, saAgentkey, saCellPhone, saEmail, saOfficeName, saOfficekey, feedbackText, laAgentkey, laCellPhone, laEmail, laOfficeName, laOfficekey."
@@ -192,6 +238,37 @@ paths:
                         mlsNumber:
                           type: string
                           description: MLS number of the listing.
+                        address:
+                          $ref: "#/components/schemas/HarListingAddress"
+                        images:
+                          type: array
+                          description: The first image of the listing.
+                          items:
+                            type: string
+                        listDate:
+                          type:
+                            - string
+                            - "null"
+                          description: Date the listing was listed.
+                        soldDate:
+                          type:
+                            - string
+                            - "null"
+                          description: Date the listing was sold, if applicable.
+                        listPrice:
+                          type:
+                            - number
+                            - string
+                            - "null"
+                          description: List price of the listing.
+                        soldPrice:
+                          type:
+                            - number
+                            - string
+                            - "null"
+                          description: Sold price of the listing, if applicable.
+                        details:
+                          $ref: "#/components/schemas/HarListingDetails"
                         logs:
                           type: array
                           description: The individual showings for this listing.
@@ -265,6 +342,12 @@ paths:
                                     - string
                                     - "null"
                                   description: Feedback left after the showing, or null if none was submitted.
+                                listAgentName:
+                                  type: string
+                                  description: Name of the listing agent. Omitted if the agent is not found.
+                                showingAgentName:
+                                  type: string
+                                  description: Name of the showing agent. Omitted if the agent is not found.
         "400":
           $ref: components.yml#/components/responses/BadRequest
         "401":
@@ -411,6 +494,43 @@ paths:
                           type: string
                           format: date-time
                           description: Date and time the rating was created.
+                        agentName:
+                          type: string
+                          description: Name of the rated agent. Omitted if the agent is not found.
+                        officeMlsId:
+                          type: string
+                          description: MLS identifier of the rated agent's office. Omitted if not on record.
+                        address:
+                          $ref: "#/components/schemas/HarListingAddress"
+                        images:
+                          type: array
+                          description: The first image of the listing.
+                          items:
+                            type: string
+                        listDate:
+                          type:
+                            - string
+                            - "null"
+                          description: Date the listing was listed.
+                        soldDate:
+                          type:
+                            - string
+                            - "null"
+                          description: Date the listing was sold, if applicable.
+                        listPrice:
+                          type:
+                            - number
+                            - string
+                            - "null"
+                          description: List price of the listing.
+                        soldPrice:
+                          type:
+                            - number
+                            - string
+                            - "null"
+                          description: Sold price of the listing, if applicable.
+                        details:
+                          $ref: "#/components/schemas/HarListingDetails"
         "400":
           $ref: components.yml#/components/responses/BadRequest
         "401":
@@ -419,6 +539,41 @@ paths:
           $ref: "#/components/responses/HarForbidden"
       deprecated: false
 components:
+  schemas:
+    HarListingAddress:
+      type: object
+      description: Address of the listing, in the same format as [POST /listings](/reference/post_listings). This and the other listing fields are omitted if the listing is not found.
+    HarListingDetails:
+      type: object
+      description: Key property attributes of the listing.
+      properties:
+        numBedrooms:
+          type:
+            - integer
+            - string
+            - "null"
+        numBathrooms:
+          type:
+            - integer
+            - string
+            - "null"
+        sqft:
+          type:
+            - string
+            - "null"
+        numGarageSpaces:
+          type:
+            - number
+            - string
+            - "null"
+        propertyType:
+          type:
+            - string
+            - "null"
+        style:
+          type:
+            - string
+            - "null"
   responses:
     HarForbidden:
       description: |

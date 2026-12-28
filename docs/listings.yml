@@ -155,9 +155,11 @@ paths:
               format: int32
         - name: brokerage
           in: query
-          description: Filters listings by brokerage name.
+          description: "Filters listings by brokerage name. Matches whole words or word beginnings, in order, for example <code>royal lep</code> matches <code>Royal LePage</code>. Repeat the parameter to match any of several brokerages.<br/><br/>Prefix a value with <code>not:</code> to exclude a brokerage, for example <code>brokerage=not:Royal LePage</code>. To match any part of the name, including the middle of a word, use the <code>contains:</code> or <code>notContains:</code> prefix. <a target=\"_blank\" href=\"https://help.repliers.com/en/article/using-contains-and-notcontains-prefixes-in-api-filters-c2nga9/\">More info</a>."
           schema:
-            type: string
+            type: array
+            items:
+              type: string
         - name: businessSubType
           in: query
           description: Filters commercial listings by business sub-type. Use the aggregates parameter to retrieve available values.
@@ -500,7 +502,7 @@ paths:
             format: int32
         - name: maxClosedDate
           in: query
-          description: "Filters listings that have a close date on or before the supplied value. Date format: <code>YYYY-MM-DD</code>"
+          description: "Filters listings that have a close date on or before the supplied value. Cannot be combined with <code>minSoldDate</code> or <code>maxSoldDate</code>; doing so returns a 400 error. Date format: <code>YYYY-MM-DD</code>"
           schema:
             type: string
             format: date
@@ -593,7 +595,7 @@ paths:
             format: date
         - name: maxSoldDate
           in: query
-          description: "Filters listings that were sold/leased on or before the supplied value. Date format: <code>YYYY-MM-DD</code>"
+          description: "Filters listings that were sold/leased on or before the supplied value. Cannot be combined with <code>minClosedDate</code> or <code>maxClosedDate</code>; doing so returns a 400 error. Date format: <code>YYYY-MM-DD</code>"
           schema:
             type: string
             format: date
@@ -677,7 +679,7 @@ paths:
             format: int32
         - name: minClosedDate
           in: query
-          description: "Filters listings that have a close date on or after the supplied value. Date format: <code>YYYY-MM-DD</code>"
+          description: "Filters listings that have a close date on or after the supplied value. Cannot be combined with <code>minSoldDate</code> or <code>maxSoldDate</code>; doing so returns a 400 error. Date format: <code>YYYY-MM-DD</code>"
           schema:
             type: string
             format: date
@@ -770,7 +772,7 @@ paths:
             format: date
         - name: minSoldDate
           in: query
-          description: "Filters listings that were sold/leased on or after the supplied value. Date format: <code>YYYY-MM-DD</code>"
+          description: "Filters listings that were sold/leased on or after the supplied value. Cannot be combined with <code>minClosedDate</code> or <code>maxClosedDate</code>; doing so returns a 400 error. Date format: <code>YYYY-MM-DD</code>"
           schema:
             type: string
             format: date
@@ -899,12 +901,6 @@ paths:
             type: array
             items:
               type: string
-        - name: pretty
-          in: query
-          description: If true, reorders fields within each returned listing into a canonical order optimized for human readability. Does not affect which fields are returned or their values. Default is false.
-          schema:
-            type: boolean
-            default: false
         - name: propertyType
           in: query
           description: Filters listings by one or more property types.
@@ -2161,6 +2157,12 @@ paths:
                               items:
                                 type: string
                                 example: sandbox/IMG-SANDBOX_1.jpg
+                            imagesScore:
+                              type: array
+                              description: "The match score of each image, in the same order as <code>images</code>. Only returned when <code>coverImage</code> or <code>imageSearchItems</code> is used."
+                              items:
+                                type: number
+                                example: 0.87
                             photoCount:
                               type: integer
                               example: 10
@@ -2853,6 +2855,12 @@ paths:
                               items:
                                 type: string
                                 example: sandbox/IMG-SANDBOX_1.jpg
+                            imagesScore:
+                              type: array
+                              description: "The match score of each image, in the same order as <code>images</code>. Only returned when <code>coverImage</code> or <code>imageSearchItems</code> is used."
+                              items:
+                                type: number
+                                example: 0.87
                             photoCount:
                               type: integer
                               example: 37
@@ -13683,12 +13691,6 @@ paths:
           schema:
             type: string
             maxLength: 100
-        - name: pretty
-          in: query
-          description: If true, reorders fields within each returned listing into a canonical order optimized for human readability. Does not affect which fields are returned or their values. Default is false.
-          schema:
-            type: boolean
-            default: false
       responses:
         "200":
           description: "200"

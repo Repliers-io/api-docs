@@ -39,7 +39,7 @@ paths:
                     type: string
                 areas:
                   type: array
-                  description: An array of areas to be used as a filter for this search. Required, together with cities, if neither map nor locationIds is provided.
+                  description: An array of areas to be used as a filter for this search. Required, together with cities, if none of map, zip or locationIds is provided.
                   items:
                     type: string
                 basement:
@@ -49,7 +49,7 @@ paths:
                     type: string
                 cities:
                   type: array
-                  description: An array of cities to be used as a filter for this search. Required, together with areas, if neither map nor locationIds is provided.
+                  description: An array of cities to be used as a filter for this search. Required, together with areas, if none of map, zip or locationIds is provided.
                   items:
                     type: string
                 class:
@@ -86,7 +86,7 @@ paths:
                   default: instant
                 map:
                   type: string
-                  description: An array of polygons arrays with arrays of longitude/latitude shapes to be used as a filter for this search. If used, only listings that area geographically located within these shapes will be matched. Required if neither locationIds nor both areas and cities are provided.
+                  description: An array of polygons arrays with arrays of longitude/latitude shapes to be used as a filter for this search. If used, only listings that area geographically located within these shapes will be matched. Required if none of zip, locationIds, or both areas and cities are provided.
                   format: json
                 maxBaths:
                   type: integer
@@ -280,6 +280,14 @@ paths:
                     type: string
                     maxLength: 100
                     pattern: "^[A-Za-z0-9]+$"
+                zip:
+                  type: array
+                  description: An array of US ZIP codes or Canadian postal codes to be used as a filter for this search. If provided, map, areas, cities and locationIds are not required. Accepts full codes only, for example 90210, 10001-1234 or K7A 2Z5; partial codes return a 400 error. Canadian codes are case-insensitive, may be written with or without a space or hyphen, and are stored as K7A 2Z5. US codes are matched exactly as supplied, so 10001 does not match 10001-1234. Duplicates are removed.
+                  items:
+                    type: string
+                  example:
+                    - K7A 2Z5
+                    - "90210"
                 agentId:
                   type: integer
                   description: The agentId of the agent that the search is assigned to. Must be an agent in your account that the client is assigned to. If not specified, defaults to the agent assigned to the client.
@@ -335,6 +343,7 @@ paths:
                       "streetNames": [],
                       "cities": ["<city>"],
                       "neighborhoods": ["<neighborhood>"],
+                      "zip": [],
                       "propertyTypes": [],
                       "styles": [],
                       "areas": ["<area>"],
@@ -455,7 +464,7 @@ paths:
 
         <strong>Important</strong> - When a saved search is updated the filters must be specific enough so that the initial matches do not exceed 100 listings (the default, which may be configured per account) otherwise a 406 (not accepted) response will be received.
 
-        <strong>Validation rules</strong> - the same rules as POST /searches apply, and min/max range checks are evaluated against the stored values as well as the supplied ones. For example, sending only a <code>minPrice</code> that is greater than the stored <code>maxPrice</code> returns a 400 error. Supplied <code>areas</code>, <code>cities</code> and <code>map</code> values are combined with the stored search; a search cannot be updated so that it ends up with neither a map nor both areas and cities, unless it has <code>locationIds</code>.
+        <strong>Validation rules</strong> - the same rules as POST /searches apply, and min/max range checks are evaluated against the stored values as well as the supplied ones. For example, sending only a <code>minPrice</code> that is greater than the stored <code>maxPrice</code> returns a 400 error. Supplied <code>areas</code>, <code>cities</code> and <code>map</code> values are combined with the stored search; a search cannot be updated so that it ends up with neither a map nor both areas and cities, unless it has <code>zip</code> or <code>locationIds</code>.
       operationId: update-a-saved-search
       parameters:
         - name: searchId
@@ -484,7 +493,7 @@ paths:
                     type: string
                 areas:
                   type: array
-                  description: An array of areas to be used as a filter for this search. Required, together with cities, if neither map nor locationIds is provided.
+                  description: An array of areas to be used as a filter for this search. Required, together with cities, if none of map, zip or locationIds is provided.
                   items:
                     type: string
                 basement:
@@ -494,7 +503,7 @@ paths:
                     type: string
                 cities:
                   type: array
-                  description: An array of cities to be used as a filter for this search. Required, together with areas, if neither map nor locationIds is provided.
+                  description: An array of cities to be used as a filter for this search. Required, together with areas, if none of map, zip or locationIds is provided.
                   items:
                     type: string
                 class:
@@ -530,7 +539,7 @@ paths:
                     - monthly
                 map:
                   type: string
-                  description: An array of polygons arrays with arrays of longitude/latitude shapes to be used as a filter for this search. If used, only listings that area geographically located within these shapes will be matched. Required if neither locationIds nor both areas and cities are provided.
+                  description: An array of polygons arrays with arrays of longitude/latitude shapes to be used as a filter for this search. If used, only listings that area geographically located within these shapes will be matched. Required if none of zip, locationIds, or both areas and cities are provided.
                   format: json
                 maxBaths:
                   type: integer
@@ -720,6 +729,14 @@ paths:
                     type: string
                     maxLength: 100
                     pattern: "^[A-Za-z0-9]+$"
+                zip:
+                  type: array
+                  description: An array of US ZIP codes or Canadian postal codes to be used as a filter for this search. If provided, map, areas, cities and locationIds are not required. Accepts full codes only, for example 90210, 10001-1234 or K7A 2Z5; partial codes return a 400 error. Canadian codes are case-insensitive, may be written with or without a space or hyphen, and are stored as K7A 2Z5. US codes are matched exactly as supplied, so 10001 does not match 10001-1234. Duplicates are removed. The supplied values replace the stored ones, and an empty array removes them.
+                  items:
+                    type: string
+                  example:
+                    - K7A 2Z5
+                    - "90210"
                 agentId:
                   type: integer
                   description: The agentId of the agent that the search is assigned to. Must be an agent in your account. When changing the agent, the search's client must be assigned to the new agent, otherwise a 400 error is returned.
@@ -825,7 +842,7 @@ paths:
         - name: lastStatus
           in: query
           deprecated: true
-          description: If specified filters matches whose last status is one of the supplied values. Repeat the parameter to supply multiple values.<br/><br/>Allowed values:<br/><br/><code>Sus</code>, <code>Exp</code>, <code>Sld</code>, <code>Ter</code>, <code>Dft</code>, <code>Lsd</code>, <code>Sc</code>, <code>Lc</code>, <code>Pc</code>, <code>Ext</code>, <code>New</code>, <code>Sce</code>, <code>Cs</code>, <code>Lce</code>, <code>Inc</code>
+          description: "Deprecated: this parameter is no longer supported and is ignored."
           schema:
             type: array
             items:
@@ -873,7 +890,7 @@ paths:
         - name: status
           in: query
           deprecated: true
-          description: If not specified returns both available and unavailable listings. If specified limits results to specified status.<br/><br/>Allowed values:<br/><br/><code>A</code>,<code>U</code>
+          description: "Deprecated: this parameter is no longer supported and is ignored."
           schema:
             type: string
       responses: &MatchesListResponses
@@ -884,6 +901,12 @@ paths:
               schema:
                 type: object
                 properties:
+                  unrecognizedParams:
+                    type: array
+                    description: Any query parameters that weren't recognized by the API, each prefixed with <code>query.</code>.
+                    items:
+                      type: string
+                      example: query.status
                   page:
                     type: integer
                   numPages:
@@ -1056,7 +1079,7 @@ paths:
         - name: status
           in: query
           deprecated: true
-          description: If not specified returns both available and unavailable listings. If specified limits results to specified status.<br/><br/>Allowed values:<br/><br/><code>A</code>,<code>U</code>
+          description: "Deprecated: this parameter is no longer supported and is ignored."
           schema:
             type: string
             enum:
@@ -1065,7 +1088,7 @@ paths:
         - name: lastStatus
           in: query
           deprecated: true
-          description: If specified filters matches whose last status is one of the supplied values. Repeat the parameter to supply multiple values.<br/><br/>Allowed values:<br/><br/><code>Sus</code>, <code>Exp</code>, <code>Sld</code>, <code>Ter</code>, <code>Dft</code>, <code>Lsd</code>, <code>Sc</code>, <code>Lc</code>, <code>Pc</code>, <code>Ext</code>, <code>New</code>, <code>Sce</code>, <code>Cs</code>, <code>Lce</code>, <code>Inc</code>
+          description: "Deprecated: this parameter is no longer supported and is ignored."
           schema:
             type: array
             items:
@@ -1238,6 +1261,12 @@ components:
           items:
             type: string
             example: <neighborhood>
+        zip:
+          type: array
+          description: The ZIP or postal codes applied to this search. Empty if none are set.
+          items:
+            type: string
+            example: K7A 2Z5
         propertyTypes:
           type: array
           items:
@@ -1386,11 +1415,15 @@ components:
           description: The date/time this match was last updated, if ever.
         listing:
           type: object
-          description: A summary of the matched listing. See [GET /listings/{mlsNumber}](/reference/get_listings_mlsnumber) for the full listing object.
+          description: A summary of the matched listing. See [GET /listings/{mlsNumber}](/reference/get_listings_mlsnumber) for the full listing object. If the listing is no longer available, the match is still returned but this object contains only <code>mlsNumber</code> and <code>resource</code>.
           properties:
             mlsNumber:
               type: string
               example: C1234567
+            resource:
+              type: string
+              example: Property:2381
+              description: The resource identifier of the listing. Only returned when the listing is no longer available.
             listPrice:
               type: number
               example: 415000

@@ -189,6 +189,8 @@ paths:
           in: query
           description: |
             Accepts a value for radius, expressed in the unit set by `radiusUnit` (KM by default). Must be used with `lat` and `long` parameters to return locations within the specified radius of a given latitude and longitude.
+
+            The maximum is 2,000 km, or the equivalent in other units: 2,000,000 m, 1,242 mi or 2,187,226 yd. Larger values return a 400 error.
           required: false
           schema:
             type: number
@@ -538,6 +540,8 @@ paths:
           in: query
           description: |
             Accepts a value for radius, expressed in the unit set by `radiusUnit` (KM by default). Must be used with `lat` and `long` parameters to return locations within the specified radius of a given latitude and longitude.
+
+            The maximum is 2,000 km, or the equivalent in other units: 2,000,000 m, 1,242 mi or 2,187,226 yd. Larger values return a 400 error.
           required: false
           schema:
             type: number

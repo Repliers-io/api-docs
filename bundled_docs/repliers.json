@@ -244,9 +244,12 @@
           {
             "name": "brokerage",
             "in": "query",
-            "description": "Filters listings by brokerage name.",
+            "description": "Filters listings by brokerage name. Matches whole words or word beginnings, in order, for example <code>royal lep</code> matches <code>Royal LePage</code>. Repeat the parameter to match any of several brokerages.<br/><br/>Prefix a value with <code>not:</code> to exclude a brokerage, for example <code>brokerage=not:Royal LePage</code>. To match any part of the name, including the middle of a word, use the <code>contains:</code> or <code>notContains:</code> prefix. <a target=\"_blank\" href=\"https://help.repliers.com/en/article/using-contains-and-notcontains-prefixes-in-api-filters-c2nga9/\">More info</a>.",
             "schema": {
-              "type": "string"
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           {
@@ -762,7 +765,7 @@
           {
             "name": "maxClosedDate",
             "in": "query",
-            "description": "Filters listings that have a close date on or before the supplied value. Date format: <code>YYYY-MM-DD</code>",
+            "description": "Filters listings that have a close date on or before the supplied value. Cannot be combined with <code>minSoldDate</code> or <code>maxSoldDate</code>; doing so returns a 400 error. Date format: <code>YYYY-MM-DD</code>",
             "schema": {
               "type": "string",
               "format": "date"
@@ -900,7 +903,7 @@
           {
             "name": "maxSoldDate",
             "in": "query",
-            "description": "Filters listings that were sold/leased on or before the supplied value. Date format: <code>YYYY-MM-DD</code>",
+            "description": "Filters listings that were sold/leased on or before the supplied value. Cannot be combined with <code>minClosedDate</code> or <code>maxClosedDate</code>; doing so returns a 400 error. Date format: <code>YYYY-MM-DD</code>",
             "schema": {
               "type": "string",
               "format": "date"
@@ -1026,7 +1029,7 @@
           {
             "name": "minClosedDate",
             "in": "query",
-            "description": "Filters listings that have a close date on or after the supplied value. Date format: <code>YYYY-MM-DD</code>",
+            "description": "Filters listings that have a close date on or after the supplied value. Cannot be combined with <code>minSoldDate</code> or <code>maxSoldDate</code>; doing so returns a 400 error. Date format: <code>YYYY-MM-DD</code>",
             "schema": {
               "type": "string",
               "format": "date"
@@ -1164,7 +1167,7 @@
           {
             "name": "minSoldDate",
             "in": "query",
-            "description": "Filters listings that were sold/leased on or after the supplied value. Date format: <code>YYYY-MM-DD</code>",
+            "description": "Filters listings that were sold/leased on or after the supplied value. Cannot be combined with <code>minClosedDate</code> or <code>maxClosedDate</code>; doing so returns a 400 error. Date format: <code>YYYY-MM-DD</code>",
             "schema": {
               "type": "string",
               "format": "date"
@@ -1356,15 +1359,6 @@
               "items": {
                 "type": "string"
               }
-            }
-          },
-          {
-            "name": "pretty",
-            "in": "query",
-            "description": "If true, reorders fields within each returned listing into a canonical order optimized for human readability. Does not affect which fields are returned or their values. Default is false.",
-            "schema": {
-              "type": "boolean",
-              "default": false
             }
           },
           {
@@ -2108,6 +2102,14 @@
                                 "items": {
                                   "type": "string",
                                   "example": "sandbox/IMG-SANDBOX_1.jpg"
+                                }
+                              },
+                              "imagesScore": {
+                                "type": "array",
+                                "description": "The match score of each image, in the same order as <code>images</code>. Only returned when <code>coverImage</code> or <code>imageSearchItems</code> is used.",
+                                "items": {
+                                  "type": "number",
+                                  "example": 0.87
                                 }
                               },
                               "photoCount": {
@@ -3031,6 +3033,14 @@
                                 "items": {
                                   "type": "string",
                                   "example": "sandbox/IMG-SANDBOX_1.jpg"
+                                }
+                              },
+                              "imagesScore": {
+                                "type": "array",
+                                "description": "The match score of each image, in the same order as <code>images</code>. Only returned when <code>coverImage</code> or <code>imageSearchItems</code> is used.",
+                                "items": {
+                                  "type": "number",
+                                  "example": 0.87
                                 }
                               },
                               "photoCount": {
@@ -7653,15 +7663,6 @@
               "type": "string",
               "maxLength": 100
             }
-          },
-          {
-            "name": "pretty",
-            "in": "query",
-            "description": "If true, reorders fields within each returned listing into a canonical order optimized for human readability. Does not affect which fields are returned or their values. Default is false.",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
           }
         ],
         "responses": {
@@ -8373,7 +8374,7 @@
           {
             "name": "radius",
             "in": "query",
-            "description": "Accepts a value for radius, expressed in the unit set by `radiusUnit` (KM by default). Must be used with `lat` and `long` parameters to return locations within the specified radius of a given latitude and longitude.\n",
+            "description": "Accepts a value for radius, expressed in the unit set by `radiusUnit` (KM by default). Must be used with `lat` and `long` parameters to return locations within the specified radius of a given latitude and longitude.\n\nThe maximum is 2,000 km, or the equivalent in other units: 2,000,000 m, 1,242 mi or 2,187,226 yd. Larger values return a 400 error.\n",
             "required": false,
             "schema": {
               "type": "number",
@@ -10105,7 +10106,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/paths/~1nlp/get/responses/401/content/application~1json/schema"
+                  "$ref": "#/paths/~1estimates/post/responses/422/content/application~1json/schema"
                 }
               }
             }
@@ -10115,7 +10116,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/paths/~1nlp/get/responses/401/content/application~1json/schema"
+                  "$ref": "#/paths/~1estimates/post/responses/422/content/application~1json/schema"
                 }
               }
             }
@@ -10128,7 +10129,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/paths/~1nlp/get/responses/401/content/application~1json/schema"
+                  "$ref": "#/paths/~1estimates/post/responses/422/content/application~1json/schema"
                 }
               }
             }
@@ -10435,7 +10436,7 @@
           {
             "name": "radius",
             "in": "query",
-            "description": "Accepts a value for radius, expressed in the unit set by `radiusUnit` (KM by default). Must be used with `lat` and `long` parameters to return locations within the specified radius of a given latitude and longitude.\n",
+            "description": "Accepts a value for radius, expressed in the unit set by `radiusUnit` (KM by default). Must be used with `lat` and `long` parameters to return locations within the specified radius of a given latitude and longitude.\n\nThe maximum is 2,000 km, or the equivalent in other units: 2,000,000 m, 1,242 mi or 2,187,226 yd. Larger values return a 400 error.\n",
             "required": false,
             "schema": {
               "type": "number",
@@ -12206,7 +12207,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/paths/~1nlp/get/responses/401/content/application~1json/schema"
+                  "$ref": "#/paths/~1estimates/post/responses/422/content/application~1json/schema"
                 }
               }
             }
@@ -12216,7 +12217,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/paths/~1nlp/get/responses/401/content/application~1json/schema"
+                  "$ref": "#/paths/~1estimates/post/responses/422/content/application~1json/schema"
                 }
               }
             }
@@ -12229,7 +12230,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/paths/~1nlp/get/responses/401/content/application~1json/schema"
+                  "$ref": "#/paths/~1estimates/post/responses/422/content/application~1json/schema"
                 }
               }
             }
@@ -12457,7 +12458,7 @@
           {
             "name": "radius",
             "in": "query",
-            "description": "Accepts a value for radius, expressed in the unit set by `radiusUnit` (KM by default). Must be used with `lat` and `long` parameters to return locations within the specified radius of a given latitude and longitude.\n",
+            "description": "Accepts a value for radius, expressed in the unit set by `radiusUnit` (KM by default). Must be used with `lat` and `long` parameters to return locations within the specified radius of a given latitude and longitude.\n\nThe maximum is 2,000 km, or the equivalent in other units: 2,000,000 m, 1,242 mi or 2,187,226 yd. Larger values return a 400 error.\n",
             "required": false,
             "schema": {
               "type": "number",
@@ -13072,11 +13073,35 @@
             }
           },
           {
+            "name": "boardAgentId",
+            "in": "query",
+            "description": "Filters members by the agent identifier assigned by the MLS board, using exact match. Repeat the parameter to supply multiple values (OR).",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 50
+              }
+            }
+          },
+          {
             "name": "boardId",
             "in": "query",
             "description": "Filters members by the MLS board they belong to. Required if your API key has access to more than one MLS board. Find your boardId by visiting https://login.repliers.com/dashboard/data-access",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "description": "Filters members by email address using exact match. Repeat the parameter to supply multiple values (OR).",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 100
+              }
             }
           },
           {
@@ -13128,6 +13153,18 @@
               "items": {
                 "type": "string",
                 "maxLength": 100
+              }
+            }
+          },
+          {
+            "name": "stateLicense",
+            "in": "query",
+            "description": "Filters members by state license number using exact match. Repeat the parameter to supply multiple values (OR).",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 50
               }
             }
           },
@@ -13863,7 +13900,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/paths/~1nlp/get/responses/401/content/application~1json/schema"
+                  "$ref": "#/paths/~1estimates/post/responses/422/content/application~1json/schema"
                 }
               }
             }
@@ -15218,7 +15255,7 @@
                   },
                   "areas": {
                     "type": "array",
-                    "description": "An array of areas to be used as a filter for this search. Required, together with cities, if neither map nor locationIds is provided.",
+                    "description": "An array of areas to be used as a filter for this search. Required, together with cities, if none of map, zip or locationIds is provided.",
                     "items": {
                       "type": "string"
                     }
@@ -15232,7 +15269,7 @@
                   },
                   "cities": {
                     "type": "array",
-                    "description": "An array of cities to be used as a filter for this search. Required, together with areas, if neither map nor locationIds is provided.",
+                    "description": "An array of cities to be used as a filter for this search. Required, together with areas, if none of map, zip or locationIds is provided.",
                     "items": {
                       "type": "string"
                     }
@@ -15282,7 +15319,7 @@
                   },
                   "map": {
                     "type": "string",
-                    "description": "An array of polygons arrays with arrays of longitude/latitude shapes to be used as a filter for this search. If used, only listings that area geographically located within these shapes will be matched. Required if neither locationIds nor both areas and cities are provided.",
+                    "description": "An array of polygons arrays with arrays of longitude/latitude shapes to be used as a filter for this search. If used, only listings that area geographically located within these shapes will be matched. Required if none of zip, locationIds, or both areas and cities are provided.",
                     "format": "json"
                   },
                   "maxBaths": {
@@ -15532,6 +15569,17 @@
                       "pattern": "^[A-Za-z0-9]+$"
                     }
                   },
+                  "zip": {
+                    "type": "array",
+                    "description": "An array of US ZIP codes or Canadian postal codes to be used as a filter for this search. If provided, map, areas, cities and locationIds are not required. Accepts full codes only, for example 90210, 10001-1234 or K7A 2Z5; partial codes return a 400 error. Canadian codes are case-insensitive, may be written with or without a space or hyphen, and are stored as K7A 2Z5. US codes are matched exactly as supplied, so 10001 does not match 10001-1234. Duplicates are removed.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "K7A 2Z5",
+                      "90210"
+                    ]
+                  },
                   "agentId": {
                     "type": "integer",
                     "description": "The agentId of the agent that the search is assigned to. Must be an agent in your account that the client is assigned to. If not specified, defaults to the agent assigned to the client.",
@@ -15566,7 +15614,7 @@
               "application/json": {
                 "examples": {
                   "Result": {
-                    "value": "{\n  \"searchId\": 73030,\n  \"name\": null,\n  \"createdOn\": \"2025-05-22T22:05:01.000Z\",\n  \"agentId\": 106715,\n  \"minBeds\": 2,\n  \"maxBeds\": 3,\n  \"minBaths\": 2,\n  \"maxBaths\": null,\n  \"minPrice\": 400000,\n  \"maxPrice\": 1000000,\n  \"maxMaintenanceFee\": null,\n  \"minGarageSpaces\": null,\n  \"minParkingSpaces\": null,\n  \"minKitchens\": null,\n  \"minSqft\": null,\n  \"maxSqft\": null,\n  \"minYearBuilt\": null,\n  \"maxYearBuilt\": null,\n  \"minStories\": null,\n  \"maxStories\": null,\n  \"maxCoveredSpaces\": null,\n  \"minCoveredSpaces\": null,\n  \"status\": true,\n  \"type\": \"sale\",\n  \"clientId\": 147150,\n  \"streetNumbers\": [],\n  \"streetNames\": [],\n  \"cities\": [\"<city>\"],\n  \"neighborhoods\": [\"<neighborhood>\"],\n  \"propertyTypes\": [],\n  \"styles\": [],\n  \"areas\": [\"<area>\"],\n  \"map\": [],\n  \"class\": [\"residential\"],\n  \"basement\": [],\n  \"client\": {\n    \"fname\": \"FirstName\",\n    \"lname\": \"LastName\",\n    \"email\": \"client@example.com\",\n    \"phone\": \"1234567890\"\n  },\n  \"notificationFrequency\": \"instant\",\n  \"soldNotifications\": false,\n  \"priceChangeNotifications\": false,\n  \"sewer\": [],\n  \"waterSource\": [],\n  \"heating\": [],\n  \"swimmingPool\": [],\n  \"amenities\": [],\n  \"keywords\": [],\n  \"pets\": []\n}"
+                    "value": "{\n  \"searchId\": 73030,\n  \"name\": null,\n  \"createdOn\": \"2025-05-22T22:05:01.000Z\",\n  \"agentId\": 106715,\n  \"minBeds\": 2,\n  \"maxBeds\": 3,\n  \"minBaths\": 2,\n  \"maxBaths\": null,\n  \"minPrice\": 400000,\n  \"maxPrice\": 1000000,\n  \"maxMaintenanceFee\": null,\n  \"minGarageSpaces\": null,\n  \"minParkingSpaces\": null,\n  \"minKitchens\": null,\n  \"minSqft\": null,\n  \"maxSqft\": null,\n  \"minYearBuilt\": null,\n  \"maxYearBuilt\": null,\n  \"minStories\": null,\n  \"maxStories\": null,\n  \"maxCoveredSpaces\": null,\n  \"minCoveredSpaces\": null,\n  \"status\": true,\n  \"type\": \"sale\",\n  \"clientId\": 147150,\n  \"streetNumbers\": [],\n  \"streetNames\": [],\n  \"cities\": [\"<city>\"],\n  \"neighborhoods\": [\"<neighborhood>\"],\n  \"zip\": [],\n  \"propertyTypes\": [],\n  \"styles\": [],\n  \"areas\": [\"<area>\"],\n  \"map\": [],\n  \"class\": [\"residential\"],\n  \"basement\": [],\n  \"client\": {\n    \"fname\": \"FirstName\",\n    \"lname\": \"LastName\",\n    \"email\": \"client@example.com\",\n    \"phone\": \"1234567890\"\n  },\n  \"notificationFrequency\": \"instant\",\n  \"soldNotifications\": false,\n  \"priceChangeNotifications\": false,\n  \"sewer\": [],\n  \"waterSource\": [],\n  \"heating\": [],\n  \"swimmingPool\": [],\n  \"amenities\": [],\n  \"keywords\": [],\n  \"pets\": []\n}"
                   }
                 },
                 "schema": {
@@ -15754,6 +15802,14 @@
                       "items": {
                         "type": "string",
                         "example": "<neighborhood>"
+                      }
+                    },
+                    "zip": {
+                      "type": "array",
+                      "description": "The ZIP or postal codes applied to this search. Empty if none are set.",
+                      "items": {
+                        "type": "string",
+                        "example": "K7A 2Z5"
                       }
                     },
                     "propertyTypes": {
@@ -16049,7 +16105,7 @@
     "/searches/{searchId}": {
       "patch": {
         "summary": "Update a saved search",
-        "description": "Use this endpoint to update a saved search.\n\n<strong>Important</strong> - When a saved search is updated the filters must be specific enough so that the initial matches do not exceed 100 listings (the default, which may be configured per account) otherwise a 406 (not accepted) response will be received.\n\n<strong>Validation rules</strong> - the same rules as POST /searches apply, and min/max range checks are evaluated against the stored values as well as the supplied ones. For example, sending only a <code>minPrice</code> that is greater than the stored <code>maxPrice</code> returns a 400 error. Supplied <code>areas</code>, <code>cities</code> and <code>map</code> values are combined with the stored search; a search cannot be updated so that it ends up with neither a map nor both areas and cities, unless it has <code>locationIds</code>.",
+        "description": "Use this endpoint to update a saved search.\n\n<strong>Important</strong> - When a saved search is updated the filters must be specific enough so that the initial matches do not exceed 100 listings (the default, which may be configured per account) otherwise a 406 (not accepted) response will be received.\n\n<strong>Validation rules</strong> - the same rules as POST /searches apply, and min/max range checks are evaluated against the stored values as well as the supplied ones. For example, sending only a <code>minPrice</code> that is greater than the stored <code>maxPrice</code> returns a 400 error. Supplied <code>areas</code>, <code>cities</code> and <code>map</code> values are combined with the stored search; a search cannot be updated so that it ends up with neither a map nor both areas and cities, unless it has <code>zip</code> or <code>locationIds</code>.",
         "operationId": "update-a-saved-search",
         "parameters": [
           {
@@ -16086,7 +16142,7 @@
                   },
                   "areas": {
                     "type": "array",
-                    "description": "An array of areas to be used as a filter for this search. Required, together with cities, if neither map nor locationIds is provided.",
+                    "description": "An array of areas to be used as a filter for this search. Required, together with cities, if none of map, zip or locationIds is provided.",
                     "items": {
                       "type": "string"
                     }
@@ -16100,7 +16156,7 @@
                   },
                   "cities": {
                     "type": "array",
-                    "description": "An array of cities to be used as a filter for this search. Required, together with areas, if neither map nor locationIds is provided.",
+                    "description": "An array of cities to be used as a filter for this search. Required, together with areas, if none of map, zip or locationIds is provided.",
                     "items": {
                       "type": "string"
                     }
@@ -16149,7 +16205,7 @@
                   },
                   "map": {
                     "type": "string",
-                    "description": "An array of polygons arrays with arrays of longitude/latitude shapes to be used as a filter for this search. If used, only listings that area geographically located within these shapes will be matched. Required if neither locationIds nor both areas and cities are provided.",
+                    "description": "An array of polygons arrays with arrays of longitude/latitude shapes to be used as a filter for this search. If used, only listings that area geographically located within these shapes will be matched. Required if none of zip, locationIds, or both areas and cities are provided.",
                     "format": "json"
                   },
                   "maxBaths": {
@@ -16395,6 +16451,17 @@
                       "pattern": "^[A-Za-z0-9]+$"
                     }
                   },
+                  "zip": {
+                    "type": "array",
+                    "description": "An array of US ZIP codes or Canadian postal codes to be used as a filter for this search. If provided, map, areas, cities and locationIds are not required. Accepts full codes only, for example 90210, 10001-1234 or K7A 2Z5; partial codes return a 400 error. Canadian codes are case-insensitive, may be written with or without a space or hyphen, and are stored as K7A 2Z5. US codes are matched exactly as supplied, so 10001 does not match 10001-1234. Duplicates are removed. The supplied values replace the stored ones, and an empty array removes them.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "K7A 2Z5",
+                      "90210"
+                    ]
+                  },
                   "agentId": {
                     "type": "integer",
                     "description": "The agentId of the agent that the search is assigned to. Must be an agent in your account. When changing the agent, the search's client must be assigned to the new agent, otherwise a 400 error is returned.",
@@ -16552,7 +16619,7 @@
             "name": "lastStatus",
             "in": "query",
             "deprecated": true,
-            "description": "If specified filters matches whose last status is one of the supplied values. Repeat the parameter to supply multiple values.<br/><br/>Allowed values:<br/><br/><code>Sus</code>, <code>Exp</code>, <code>Sld</code>, <code>Ter</code>, <code>Dft</code>, <code>Lsd</code>, <code>Sc</code>, <code>Lc</code>, <code>Pc</code>, <code>Ext</code>, <code>New</code>, <code>Sce</code>, <code>Cs</code>, <code>Lce</code>, <code>Inc</code>",
+            "description": "Deprecated: this parameter is no longer supported and is ignored.",
             "schema": {
               "type": "array",
               "items": {
@@ -16618,7 +16685,7 @@
             "name": "status",
             "in": "query",
             "deprecated": true,
-            "description": "If not specified returns both available and unavailable listings. If specified limits results to specified status.<br/><br/>Allowed values:<br/><br/><code>A</code>,<code>U</code>",
+            "description": "Deprecated: this parameter is no longer supported and is ignored.",
             "schema": {
               "type": "string"
             }
@@ -16632,6 +16699,14 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "unrecognizedParams": {
+                      "type": "array",
+                      "description": "Any query parameters that weren't recognized by the API, each prefixed with <code>query.</code>.",
+                      "items": {
+                        "type": "string",
+                        "example": "query.status"
+                      }
+                    },
                     "page": {
                       "type": "integer"
                     },
@@ -16747,11 +16822,16 @@
                     },
                     "listing": {
                       "type": "object",
-                      "description": "A summary of the matched listing. See [GET /listings/{mlsNumber}](/reference/get_listings_mlsnumber) for the full listing object.",
+                      "description": "A summary of the matched listing. See [GET /listings/{mlsNumber}](/reference/get_listings_mlsnumber) for the full listing object. If the listing is no longer available, the match is still returned but this object contains only <code>mlsNumber</code> and <code>resource</code>.",
                       "properties": {
                         "mlsNumber": {
                           "type": "string",
                           "example": "C1234567"
+                        },
+                        "resource": {
+                          "type": "string",
+                          "example": "Property:2381",
+                          "description": "The resource identifier of the listing. Only returned when the listing is no longer available."
                         },
                         "listPrice": {
                           "type": "number",
@@ -17055,7 +17135,7 @@
             "name": "status",
             "in": "query",
             "deprecated": true,
-            "description": "If not specified returns both available and unavailable listings. If specified limits results to specified status.<br/><br/>Allowed values:<br/><br/><code>A</code>,<code>U</code>",
+            "description": "Deprecated: this parameter is no longer supported and is ignored.",
             "schema": {
               "type": "string",
               "enum": [
@@ -17068,7 +17148,7 @@
             "name": "lastStatus",
             "in": "query",
             "deprecated": true,
-            "description": "If specified filters matches whose last status is one of the supplied values. Repeat the parameter to supply multiple values.<br/><br/>Allowed values:<br/><br/><code>Sus</code>, <code>Exp</code>, <code>Sld</code>, <code>Ter</code>, <code>Dft</code>, <code>Lsd</code>, <code>Sc</code>, <code>Lc</code>, <code>Pc</code>, <code>Ext</code>, <code>New</code>, <code>Sce</code>, <code>Cs</code>, <code>Lce</code>, <code>Inc</code>",
+            "description": "Deprecated: this parameter is no longer supported and is ignored.",
             "schema": {
               "type": "array",
               "items": {
@@ -17102,6 +17182,14 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "unrecognizedParams": {
+                      "type": "array",
+                      "description": "Any query parameters that weren't recognized by the API, each prefixed with <code>query.</code>.",
+                      "items": {
+                        "type": "string",
+                        "example": "query.status"
+                      }
+                    },
                     "page": {
                       "type": "integer"
                     },
@@ -17617,6 +17705,30 @@
           },
           "403": {
             "description": "Estimates are not enabled for this API key. Contact the Repliers support team to enable the feature."
+          },
+          "422": {
+            "description": "The estimate could not be calculated because data required by the model is missing. The response message identifies what is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "param": {
+                          "type": "string"
+                        },
+                        "msg": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "deprecated": false
@@ -18348,6 +18460,16 @@
           },
           "404": {
             "description": "No estimate with the supplied estimateId exists in your account."
+          },
+          "422": {
+            "description": "The estimate could not be calculated because data required by the model is missing. The response message identifies what is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/paths/~1estimates/post/responses/422/content/application~1json/schema"
+                }
+              }
+            }
           }
         },
         "deprecated": false
@@ -19257,14 +19379,6 @@
               "format": "float",
               "minimum": -180,
               "maximum": 180
-            }
-          },
-          {
-            "name": "pretty",
-            "in": "query",
-            "description": "If true, returns the response in a human-readable formatted JSON.",
-            "schema": {
-              "type": "boolean"
             }
           },
           {
@@ -22261,6 +22375,40 @@
                               }
                             }
                           }
+                        },
+                        "listings": {
+                          "type": "object",
+                          "description": "The response of the generated listings search, in the same format as [POST /listings](/reference/post_listings). Only returned when `listings` is `true` in the request.",
+                          "properties": {
+                            "page": {
+                              "type": "integer",
+                              "example": 1
+                            },
+                            "numPages": {
+                              "type": "integer",
+                              "example": 12
+                            },
+                            "pageSize": {
+                              "type": "integer",
+                              "example": 100
+                            },
+                            "count": {
+                              "type": "integer",
+                              "example": 1150
+                            },
+                            "listings": {
+                              "type": "array",
+                              "description": "The matching listings. If `fields` is not supplied, each listing contains a default set of fields plus the ones used in the generated search.",
+                              "items": {
+                                "type": "object"
+                              }
+                            }
+                          }
+                        },
+                        "imagesHost": {
+                          "type": "string",
+                          "description": "The base URL to prepend to the image paths in `listings`. Only returned when `listings` is `true` in the request.",
+                          "example": "https://cdn.repliers.io/"
                         }
                       }
                     }
@@ -22400,21 +22548,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "param": {
-                          "type": "string"
-                        },
-                        "msg": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
+                  "$ref": "#/paths/~1estimates/post/responses/422/content/application~1json/schema"
                 }
               }
             }
@@ -22902,7 +23036,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/paths/~1nlp/get/responses/401/content/application~1json/schema"
+                  "$ref": "#/paths/~1estimates/post/responses/422/content/application~1json/schema"
                 }
               }
             }
@@ -23235,7 +23369,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/paths/~1nlp/get/responses/401/content/application~1json/schema"
+                  "$ref": "#/paths/~1estimates/post/responses/422/content/application~1json/schema"
                 }
               }
             }

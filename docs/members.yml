@@ -30,11 +30,27 @@ paths:
             items:
               type: string
               maxLength: 100
+        - name: boardAgentId
+          in: query
+          description: Filters members by the agent identifier assigned by the MLS board, using exact match. Repeat the parameter to supply multiple values (OR).
+          schema:
+            type: array
+            items:
+              type: string
+              maxLength: 50
         - name: boardId
           in: query
           description: Filters members by the MLS board they belong to. Required if your API key has access to more than one MLS board. Find your boardId by visiting https://login.repliers.com/dashboard/data-access
           schema:
             type: string
+        - name: email
+          in: query
+          description: Filters members by email address using exact match. Repeat the parameter to supply multiple values (OR).
+          schema:
+            type: array
+            items:
+              type: string
+              maxLength: 100
         - name: hasEmail
           in: query
           description: If supplied, filters members by whether they have an email address on record.
@@ -69,6 +85,14 @@ paths:
             items:
               type: string
               maxLength: 100
+        - name: stateLicense
+          in: query
+          description: Filters members by state license number using exact match. Repeat the parameter to supply multiple values (OR).
+          schema:
+            type: array
+            items:
+              type: string
+              maxLength: 50
         - name: keywords
           in: query
           description: Searches members by keyword across multiple fields. Maximum 100 characters.

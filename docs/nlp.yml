@@ -106,6 +106,31 @@ paths:
                     properties:
                       request:
                         $ref: "#/components/schemas/NLPRequest"
+                      listings:
+                        type: object
+                        description: The response of the generated listings search, in the same format as [POST /listings](/reference/post_listings). Only returned when `listings` is `true` in the request.
+                        properties:
+                          page:
+                            type: integer
+                            example: 1
+                          numPages:
+                            type: integer
+                            example: 12
+                          pageSize:
+                            type: integer
+                            example: 100
+                          count:
+                            type: integer
+                            example: 1150
+                          listings:
+                            type: array
+                            description: The matching listings. If `fields` is not supplied, each listing contains a default set of fields plus the ones used in the generated search.
+                            items:
+                              type: object
+                      imagesHost:
+                        type: string
+                        description: The base URL to prepend to the image paths in `listings`. Only returned when `listings` is `true` in the request.
+                        example: "https://cdn.repliers.io/"
         "400":
           description: Bad Request - Invalid input.
         "401":

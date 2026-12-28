@@ -354,6 +354,12 @@ paths:
           $ref: components.yml#/components/responses/Unauthorized
         "403":
           description: Estimates are not enabled for this API key. Contact the Repliers support team to enable the feature.
+        "422":
+          description: The estimate could not be calculated because data required by the model is missing. The response message identifies what is missing.
+          content:
+            application/json:
+              schema:
+                $ref: components.yml#/components/schemas/Error
       deprecated: false
     get:
       summary: Get Estimates
@@ -602,6 +608,12 @@ paths:
           description: Estimates are not enabled for this API key. Contact the Repliers support team to enable the feature.
         "404":
           description: No estimate with the supplied estimateId exists in your account.
+        "422":
+          description: The estimate could not be calculated because data required by the model is missing. The response message identifies what is missing.
+          content:
+            application/json:
+              schema:
+                $ref: components.yml#/components/schemas/Error
       deprecated: false
     delete:
       summary: Delete an estimate
