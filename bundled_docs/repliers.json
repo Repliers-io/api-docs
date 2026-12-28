@@ -17121,7 +17121,7 @@
     "/estimates": {
       "post": {
         "summary": "Create an estimate",
-        "description": "Use this endpoint to estimate a property's value by providing us with the property's attributes. <a target=\"_blank\" href=\"https://help.repliers.com/en/article/ai-powered-property-estimates-implementation-guide-6gdbvp/\">More info</a>.<br/><br/><strong>Important</strong> - the estimates feature must be enabled on your account; every /estimates endpoint returns a 403 error otherwise.<br/><br/><strong>Validation rules</strong><br/><br/>Only one estimate may be stored per client and address; creating a second one for the same clientId and address returns a 400 error.<br/><code>details.propertyType</code>, <code>details.style</code>, <code>details.basement1</code> and <code>details.basement2</code> must be values that exist in your MLS data (see GET /listings?listings=false&aggregates=details.propertyType,details.style,details.basement1,details.basement2).<br/><code>details.yearBuilt</code> must be a valid year or a value that exists in your MLS data.<br/><code>details.sqft</code> must be numeric.<br/>No value in the request body may contain a newline character.",
+        "description": "Use this endpoint to estimate a property's value by providing us with the property's attributes. <a target=\"_blank\" href=\"https://help.repliers.com/en/article/ai-powered-property-estimates-implementation-guide-6gdbvp/\">More info</a>.<br/><br/><strong>Important</strong> - the estimates feature must be enabled on your account; every /estimates endpoint returns a 403 error otherwise.<br/><br/><strong>Validation rules</strong><br/><br/>Only one estimate is stored per client and address. Sending another request with the same clientId and address updates the stored estimate, which keeps its <code>ulid</code> and <code>estimateId</code>.<br/><code>details.propertyType</code>, <code>details.style</code>, <code>details.basement1</code> and <code>details.basement2</code> must be values that exist in your MLS data (see GET /listings?listings=false&aggregates=details.propertyType,details.style,details.basement1,details.basement2).<br/><code>details.yearBuilt</code> must be a valid year or a value that exists in your MLS data.<br/><code>details.sqft</code> must be numeric.<br/>No value in the request body may contain a newline character.",
         "externalDocs": {
           "description": "Create an Estimate",
           "url": "https://help.repliers.com/en/article/building-a-step-by-step-property-estimate-tool-for-homeowners-and-sellers-tlblmn/#3-create-an-estimate"
@@ -17315,7 +17315,278 @@
         },
         "responses": {
           "200": {
-            "$ref": "#/paths/~1agents/post/responses/200"
+            "description": "The calculated estimate. If a <code>clientId</code> was supplied, the estimate is stored and the response includes its <code>ulid</code>. Otherwise nothing is stored and the response has no identifier.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ulid": {
+                      "type": "string",
+                      "example": "01J8Z3K4N5PQRSTUVWXYZ0AB1C",
+                      "description": "A ULID uniquely identifying the stored estimate. Store this value to look the estimate up later with GET /estimates?ulid={ulid}. Only returned when a <code>clientId</code> was supplied."
+                    },
+                    "estimateId": {
+                      "type": "integer",
+                      "format": "int32",
+                      "example": 9611,
+                      "description": "The numeric ID of the stored estimate. Only needed as the path parameter of the /estimates/{estimateId} endpoints; use <code>ulid</code> to identify estimates in new integrations. Only returned when a <code>clientId</code> was supplied."
+                    },
+                    "clientId": {
+                      "type": "integer",
+                      "format": "int32",
+                      "example": 190073,
+                      "description": "The client the estimate is stored for. Only returned when a <code>clientId</code> was supplied."
+                    },
+                    "createdOn": {
+                      "type": "string",
+                      "example": "2024-06-15T12:00:00.000Z",
+                      "description": "Only returned when a <code>clientId</code> was supplied."
+                    },
+                    "updatedOn": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Only returned when a <code>clientId</code> was supplied."
+                    },
+                    "estimate": {
+                      "type": "number",
+                      "example": 480000,
+                      "description": "The estimated property value."
+                    },
+                    "estimateHigh": {
+                      "type": "number",
+                      "example": 510000,
+                      "description": "The high end of the estimated value range."
+                    },
+                    "estimateLow": {
+                      "type": "number",
+                      "example": 450000,
+                      "description": "The low end of the estimated value range."
+                    },
+                    "confidence": {
+                      "type": "number",
+                      "example": 0.82,
+                      "description": "A confidence score for this estimate."
+                    },
+                    "sendEmailMonthly": {
+                      "type": "boolean",
+                      "example": false,
+                      "description": "Whether the client receives this estimate monthly. Only returned when a <code>clientId</code> was supplied."
+                    },
+                    "payload": {
+                      "type": "object",
+                      "description": "The property details this estimate was computed from — see the equivalent fields on POST /estimates.",
+                      "properties": {
+                        "resource": {
+                          "type": "string"
+                        },
+                        "address": {
+                          "type": "object",
+                          "properties": {
+                            "city": {
+                              "type": "string",
+                              "example": "Houston"
+                            },
+                            "streetName": {
+                              "type": "string",
+                              "example": "Cypresswood"
+                            },
+                            "streetNumber": {
+                              "type": "string",
+                              "example": "12103"
+                            },
+                            "streetSuffix": {
+                              "type": "string",
+                              "example": "Drive"
+                            },
+                            "zip": {
+                              "type": "string",
+                              "example": "77070"
+                            }
+                          }
+                        },
+                        "details": {
+                          "type": "object",
+                          "properties": {
+                            "numBathrooms": {
+                              "type": "integer",
+                              "example": 4
+                            },
+                            "numBedrooms": {
+                              "type": "integer",
+                              "example": 4
+                            },
+                            "numGarageSpaces": {
+                              "type": "integer",
+                              "example": 2
+                            },
+                            "numParkingSpaces": {
+                              "type": "integer",
+                              "example": 2
+                            },
+                            "propertyType": {
+                              "type": "string",
+                              "example": "Residential"
+                            },
+                            "sqft": {
+                              "type": "string",
+                              "example": "3562"
+                            },
+                            "style": {
+                              "type": "string",
+                              "example": "Single Family Residence"
+                            },
+                            "yearBuilt": {
+                              "type": "string",
+                              "example": "1983"
+                            }
+                          }
+                        },
+                        "taxes": {
+                          "type": "object",
+                          "properties": {
+                            "annualAmount": {
+                              "type": "number",
+                              "example": 9722
+                            }
+                          }
+                        },
+                        "map": {
+                          "type": "object",
+                          "properties": {
+                            "latitude": {
+                              "type": "number",
+                              "example": 29.98234
+                            },
+                            "longitude": {
+                              "type": "number",
+                              "example": -95.603577
+                            },
+                            "point": {
+                              "type": "string",
+                              "example": "POINT (-95.603577 29.98234)"
+                            }
+                          }
+                        },
+                        "condominium": {
+                          "type": "object",
+                          "description": "Condominium-specific details, if applicable."
+                        },
+                        "lot": {
+                          "type": "object",
+                          "description": "Lot details, if applicable. See the `lot` object on [GET /listings/{mlsNumber}](/reference/get_listings_mlsnumber)."
+                        }
+                      }
+                    },
+                    "history": {
+                      "type": "object",
+                      "description": "Historical estimate values.",
+                      "properties": {
+                        "mth": {
+                          "type": "object",
+                          "description": "Monthly estimate history keyed by year-month (e.g. \"2024-10\").",
+                          "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "number",
+                                "example": 478500,
+                                "description": "Estimated value for that month."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "comparables": {
+                      "type": "array",
+                      "description": "Comparable listings used for the estimate. Not stored, so GET /estimates and GET /estimates/{estimateId} do not return them. Listing fields may be missing or null when no data is available.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "mlsNumber": {
+                            "type": "string",
+                            "example": "C1234567"
+                          },
+                          "similarity": {
+                            "type": "number",
+                            "example": 0.92,
+                            "description": "How similar the comparable is to the estimated property. Higher is more similar."
+                          },
+                          "distance": {
+                            "type": "number",
+                            "example": 0.8,
+                            "description": "The distance from the estimated property."
+                          },
+                          "address": {
+                            "type": "object"
+                          },
+                          "map": {
+                            "type": "object"
+                          },
+                          "status": {
+                            "type": "string",
+                            "example": "U"
+                          },
+                          "lastStatus": {
+                            "type": "string",
+                            "example": "Sld"
+                          },
+                          "class": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "example": "Sale"
+                          },
+                          "listPrice": {
+                            "type": "number"
+                          },
+                          "soldPrice": {
+                            "type": "number"
+                          },
+                          "listDate": {
+                            "type": "string"
+                          },
+                          "soldDate": {
+                            "type": "string"
+                          },
+                          "details": {
+                            "type": "object",
+                            "description": "The comparable's <code>numBedrooms</code>, <code>numBathrooms</code> and <code>sqft</code>."
+                          },
+                          "images": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "lot": {
+                            "type": "object"
+                          },
+                          "taxes": {
+                            "type": "object"
+                          },
+                          "imageInsights": {
+                            "type": "object",
+                            "description": "The overall image quality summary. Only returned if image insights are enabled on your account."
+                          }
+                        }
+                      }
+                    },
+                    "model": {
+                      "type": "string",
+                      "example": "off-market",
+                      "description": "The model used to calculate the estimate. Only returned when no <code>clientId</code> was supplied."
+                    },
+                    "request": {
+                      "type": "object",
+                      "description": "The property attributes the estimate was calculated from. Only returned when no <code>clientId</code> was supplied; stored estimates return <code>payload</code> instead."
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "$ref": "#/paths/~1places/get/responses/400"
@@ -17776,7 +18047,274 @@
         },
         "responses": {
           "200": {
-            "$ref": "#/paths/~1agents/post/responses/200"
+            "description": "The updated estimate, recalculated from the revised property attributes. Its <code>ulid</code> and <code>estimateId</code> do not change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "estimateId": {
+                          "type": "integer",
+                          "format": "int32",
+                          "example": 9611,
+                          "description": "The numeric ID of this estimate. Only needed as the path parameter of the /estimates/{estimateId} endpoints. Use <code>ulid</code> to identify and look up estimates in new integrations."
+                        },
+                        "ulid": {
+                          "type": "string",
+                          "example": "01J8Z3K4N5PQRSTUVWXYZ0AB1C",
+                          "description": "A ULID uniquely identifying this estimate. Store this value as the estimate's identifier in new integrations."
+                        },
+                        "clientId": {
+                          "type": "integer",
+                          "format": "int32",
+                          "example": 190073
+                        },
+                        "createdOn": {
+                          "type": "string",
+                          "example": "2024-06-15T12:00:00.000Z"
+                        },
+                        "updatedOn": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "estimate": {
+                          "type": "number",
+                          "example": 480000,
+                          "description": "The estimated property value."
+                        },
+                        "estimateHigh": {
+                          "type": "number",
+                          "example": 510000,
+                          "description": "The high end of the estimated value range."
+                        },
+                        "estimateLow": {
+                          "type": "number",
+                          "example": 450000,
+                          "description": "The low end of the estimated value range."
+                        },
+                        "confidence": {
+                          "type": "number",
+                          "example": 0.82,
+                          "description": "A confidence score for this estimate."
+                        },
+                        "sendEmailMonthly": {
+                          "type": "boolean",
+                          "example": false
+                        },
+                        "payload": {
+                          "type": "object",
+                          "description": "The property details this estimate was computed from — see the equivalent fields on POST /estimates.",
+                          "properties": {
+                            "resource": {
+                              "type": "string"
+                            },
+                            "address": {
+                              "type": "object",
+                              "properties": {
+                                "city": {
+                                  "type": "string",
+                                  "example": "Houston"
+                                },
+                                "streetName": {
+                                  "type": "string",
+                                  "example": "Cypresswood"
+                                },
+                                "streetNumber": {
+                                  "type": "string",
+                                  "example": "12103"
+                                },
+                                "streetSuffix": {
+                                  "type": "string",
+                                  "example": "Drive"
+                                },
+                                "zip": {
+                                  "type": "string",
+                                  "example": "77070"
+                                }
+                              }
+                            },
+                            "details": {
+                              "type": "object",
+                              "properties": {
+                                "numBathrooms": {
+                                  "type": "integer",
+                                  "example": 4
+                                },
+                                "numBedrooms": {
+                                  "type": "integer",
+                                  "example": 4
+                                },
+                                "numGarageSpaces": {
+                                  "type": "integer",
+                                  "example": 2
+                                },
+                                "numParkingSpaces": {
+                                  "type": "integer",
+                                  "example": 2
+                                },
+                                "propertyType": {
+                                  "type": "string",
+                                  "example": "Residential"
+                                },
+                                "sqft": {
+                                  "type": "string",
+                                  "example": "3562"
+                                },
+                                "style": {
+                                  "type": "string",
+                                  "example": "Single Family Residence"
+                                },
+                                "yearBuilt": {
+                                  "type": "string",
+                                  "example": "1983"
+                                }
+                              }
+                            },
+                            "taxes": {
+                              "type": "object",
+                              "properties": {
+                                "annualAmount": {
+                                  "type": "number",
+                                  "example": 9722
+                                }
+                              }
+                            },
+                            "map": {
+                              "type": "object",
+                              "properties": {
+                                "latitude": {
+                                  "type": "number",
+                                  "example": 29.98234
+                                },
+                                "longitude": {
+                                  "type": "number",
+                                  "example": -95.603577
+                                },
+                                "point": {
+                                  "type": "string",
+                                  "example": "POINT (-95.603577 29.98234)"
+                                }
+                              }
+                            },
+                            "condominium": {
+                              "type": "object",
+                              "description": "Condominium-specific details, if applicable."
+                            },
+                            "lot": {
+                              "type": "object",
+                              "description": "Lot details, if applicable. See the `lot` object on [GET /listings/{mlsNumber}](/reference/get_listings_mlsnumber)."
+                            }
+                          }
+                        },
+                        "history": {
+                          "type": "object",
+                          "description": "Historical estimate values.",
+                          "properties": {
+                            "mth": {
+                              "type": "object",
+                              "description": "Monthly estimate history keyed by year-month (e.g. \"2024-10\").",
+                              "additionalProperties": {
+                                "type": "object",
+                                "properties": {
+                                  "value": {
+                                    "type": "number",
+                                    "example": 478500,
+                                    "description": "Estimated value for that month."
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "comparables": {
+                          "type": "array",
+                          "description": "Comparable listings used for the estimate. Not stored, so GET /estimates and GET /estimates/{estimateId} do not return them. Listing fields may be missing or null when no data is available.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "mlsNumber": {
+                                "type": "string",
+                                "example": "C1234567"
+                              },
+                              "similarity": {
+                                "type": "number",
+                                "example": 0.92,
+                                "description": "How similar the comparable is to the estimated property. Higher is more similar."
+                              },
+                              "distance": {
+                                "type": "number",
+                                "example": 0.8,
+                                "description": "The distance from the estimated property."
+                              },
+                              "address": {
+                                "type": "object"
+                              },
+                              "map": {
+                                "type": "object"
+                              },
+                              "status": {
+                                "type": "string",
+                                "example": "U"
+                              },
+                              "lastStatus": {
+                                "type": "string",
+                                "example": "Sld"
+                              },
+                              "class": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string",
+                                "example": "Sale"
+                              },
+                              "listPrice": {
+                                "type": "number"
+                              },
+                              "soldPrice": {
+                                "type": "number"
+                              },
+                              "listDate": {
+                                "type": "string"
+                              },
+                              "soldDate": {
+                                "type": "string"
+                              },
+                              "details": {
+                                "type": "object",
+                                "description": "The comparable's <code>numBedrooms</code>, <code>numBathrooms</code> and <code>sqft</code>."
+                              },
+                              "images": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "lot": {
+                                "type": "object"
+                              },
+                              "taxes": {
+                                "type": "object"
+                              },
+                              "imageInsights": {
+                                "type": "object",
+                                "description": "The overall image quality summary. Only returned if image insights are enabled on your account."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
           },
           "400": {
             "$ref": "#/paths/~1places/get/responses/400"
@@ -17786,6 +18324,9 @@
           },
           "403": {
             "description": "Estimates are not enabled for this API key. Contact the Repliers support team to enable the feature."
+          },
+          "404": {
+            "description": "No estimate with the supplied estimateId exists in your account."
           }
         },
         "deprecated": false

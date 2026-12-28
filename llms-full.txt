@@ -1467,7 +1467,7 @@ Use this endpoint to lookup matches across all saved searches in your account, o
 
 ### POST /estimates
 
-Use this endpoint to estimate a property's value by providing us with the property's attributes. More info. Important - the estimates feature must be enabled on your account; every /estimates endpoint returns a 403 error otherwise. Validation rules Only one estimate may be stored per client and address; creating a second one for the same clientId and address returns a 400 error. details.propertyType, details.style, details.basement1 and details.basement2 must be values that exist in your MLS data (see GET /listings?listings=false&aggregates=details.propertyType,details.style,details.basement1,details.basement2). details.yearBuilt must be a valid year or a value that exists in your MLS data. details.sqft must be numeric. No value in the request body may contain a newline character.
+Use this endpoint to estimate a property's value by providing us with the property's attributes. More info. Important - the estimates feature must be enabled on your account; every /estimates endpoint returns a 403 error otherwise. Validation rules Only one estimate is stored per client and address. Sending another request with the same clientId and address updates the stored estimate, which keeps its ulid and estimateId. details.propertyType, details.style, details.basement1 and details.basement2 must be values that exist in your MLS data (see GET /listings?listings=false&aggregates=details.propertyType,details.style,details.basement1,details.basement2). details.yearBuilt must be a valid year or a value that exists in your MLS data. details.sqft must be numeric. No value in the request body may contain a newline character.
 
 **Request Body:**
 
@@ -1485,6 +1485,52 @@ Use this endpoint to estimate a property's value by providing us with the proper
 | boardId | integer (int32) | no | Required when using an API key that has access to multiple boards, unless resource is supplied. A boardId that your API key does not have access to is rejected with a 400 error. |
 | resource | string | no | The MLS resource identifier of the board, as an alternative to boardId. Must be a resource that your API key has access to. |
 | listDate | string (date-time) | no | The date the property was listed, if known. Format: YYYY-MM-DDTHH:mm:ss.sssZ |
+
+**Response (200):**
+
+| Field | Type | Description |
+|---|---|---|
+| ulid | string | A ULID uniquely identifying the stored estimate. Store this value to look the estimate up later with GET /estimates?ulid={ulid}. Only returned when a clientId was supplied. |
+| estimateId | integer (int32) | The numeric ID of the stored estimate. Only needed as the path parameter of the /estimates/{estimateId} endpoints; use ulid to identify estimates in new integrations. Only returned when a clientId was supplied. |
+| clientId | integer (int32) | The client the estimate is stored for. Only returned when a clientId was supplied. |
+| createdOn | string | Only returned when a clientId was supplied. |
+| updatedOn | string | Only returned when a clientId was supplied. |
+| estimate | number | The estimated property value. |
+| estimateHigh | number | The high end of the estimated value range. |
+| estimateLow | number | The low end of the estimated value range. |
+| confidence | number | A confidence score for this estimate. |
+| sendEmailMonthly | boolean | Whether the client receives this estimate monthly. Only returned when a clientId was supplied. |
+| payload | object | The property details this estimate was computed from — see the equivalent fields on POST /estimates. |
+| payload.resource | string |  |
+| payload.address | object |  |
+| payload.details | object |  |
+| payload.taxes | object |  |
+| payload.map | object |  |
+| payload.condominium | object | Condominium-specific details, if applicable. |
+| payload.lot | object | Lot details, if applicable. See the `lot` object on [GET /listings/{mlsNumber}](/reference/get_listings_mlsnumber). |
+| history | object | Historical estimate values. |
+| history.mth | object | Monthly estimate history keyed by year-month (e.g. "2024-10"). |
+| comparables | array[object] | Comparable listings used for the estimate. Not stored, so GET /estimates and GET /estimates/{estimateId} do not return them. Listing fields may be missing or null when no data is available. |
+| comparables[].mlsNumber | string |  |
+| comparables[].similarity | number | How similar the comparable is to the estimated property. Higher is more similar. |
+| comparables[].distance | number | The distance from the estimated property. |
+| comparables[].address | object |  |
+| comparables[].map | object |  |
+| comparables[].status | string |  |
+| comparables[].lastStatus | string |  |
+| comparables[].class | string |  |
+| comparables[].type | string |  |
+| comparables[].listPrice | number |  |
+| comparables[].soldPrice | number |  |
+| comparables[].listDate | string |  |
+| comparables[].soldDate | string |  |
+| comparables[].details | object | The comparable's numBedrooms, numBathrooms and sqft. |
+| comparables[].images | array[string] |  |
+| comparables[].lot | object |  |
+| comparables[].taxes | object |  |
+| comparables[].imageInsights | object | The overall image quality summary. Only returned if image insights are enabled on your account. |
+| model | string | The model used to calculate the estimate. Only returned when no clientId was supplied. |
+| request | object | The property attributes the estimate was calculated from. Only returned when no clientId was supplied; stored estimates return payload instead. |
 
 ---
 
@@ -1549,6 +1595,50 @@ Updates an existing property value estimate with revised property attributes. Us
 | sendEmailMonthly | boolean default: false | no | If set to true and there's a clientId specified, the client will receive a message on a monthly basis with a link to a current estimate. Note - your account must have the Repliers messaging addon to use this feature. |
 | taxes | object | no |  |
 | clientId | integer (int32) | no | The clientId of an existing estimate cannot be changed. If supplied, this value is ignored and the estimate keeps its original client. |
+
+**Response (200):**
+
+| Field | Type | Description |
+|---|---|---|
+| estimateId | integer (int32) | The numeric ID of this estimate. Only needed as the path parameter of the /estimates/{estimateId} endpoints. Use ulid to identify and look up estimates in new integrations. |
+| ulid | string | A ULID uniquely identifying this estimate. Store this value as the estimate's identifier in new integrations. |
+| clientId | integer (int32) |  |
+| createdOn | string |  |
+| updatedOn | string |  |
+| estimate | number | The estimated property value. |
+| estimateHigh | number | The high end of the estimated value range. |
+| estimateLow | number | The low end of the estimated value range. |
+| confidence | number | A confidence score for this estimate. |
+| sendEmailMonthly | boolean |  |
+| payload | object | The property details this estimate was computed from — see the equivalent fields on POST /estimates. |
+| payload.resource | string |  |
+| payload.address | object |  |
+| payload.details | object |  |
+| payload.taxes | object |  |
+| payload.map | object |  |
+| payload.condominium | object | Condominium-specific details, if applicable. |
+| payload.lot | object | Lot details, if applicable. See the `lot` object on [GET /listings/{mlsNumber}](/reference/get_listings_mlsnumber). |
+| history | object | Historical estimate values. |
+| history.mth | object | Monthly estimate history keyed by year-month (e.g. "2024-10"). |
+| comparables | array[object] | Comparable listings used for the estimate. Not stored, so GET /estimates and GET /estimates/{estimateId} do not return them. Listing fields may be missing or null when no data is available. |
+| comparables[].mlsNumber | string |  |
+| comparables[].similarity | number | How similar the comparable is to the estimated property. Higher is more similar. |
+| comparables[].distance | number | The distance from the estimated property. |
+| comparables[].address | object |  |
+| comparables[].map | object |  |
+| comparables[].status | string |  |
+| comparables[].lastStatus | string |  |
+| comparables[].class | string |  |
+| comparables[].type | string |  |
+| comparables[].listPrice | number |  |
+| comparables[].soldPrice | number |  |
+| comparables[].listDate | string |  |
+| comparables[].soldDate | string |  |
+| comparables[].details | object | The comparable's numBedrooms, numBathrooms and sqft. |
+| comparables[].images | array[string] |  |
+| comparables[].lot | object |  |
+| comparables[].taxes | object |  |
+| comparables[].imageInsights | object | The overall image quality summary. Only returned if image insights are enabled on your account. |
 
 ---
 
