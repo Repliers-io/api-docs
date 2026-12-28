@@ -15,6 +15,8 @@ Use this endpoint to search listings using various parameters.As your user provi
 
 | Name | Type | Description |
 |---|---|---|
+| activeMaxListDate | string (date) | Filters active listings that were listed on or before the supplied value. With status=A&status=U it applies to the active listings only; with status=U alone it is ignored. Date format: YYYY-MM-DD |
+| activeMinListDate | string (date) | Filters active listings that were listed on or after the supplied value. With status=A&status=U it applies to the active listings only; with status=U alone it is ignored. Date format: YYYY-MM-DD |
 | addressKey | string | The address key of the property. Please see the address object of a listing to understand how the address key is constructed |
 | agent | array[string] | Filters listings by agent name or agent ID, for example, John Doe. Supports multiple values, for example ?agent=john&agent=mary |
 | aggregates | string | Aggregates values and counts for specified fields. Aggregates have many use cases, they're particularly useful for grouping and displaying acceptable values for fields that are used in filters. More info. |
