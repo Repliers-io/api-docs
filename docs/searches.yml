@@ -131,7 +131,7 @@ paths:
                   type: integer
                   description: The minimum amount of bedrooms to be used as a filter for this search.
                   format: int32
-                  minimum: 1
+                  minimum: 0
                   maximum: 32767
                 minCoveredSpaces:
                   type: integer
@@ -574,7 +574,7 @@ paths:
                   type: integer
                   description: The minimum amount of bedrooms to be used as a filter for this search.
                   format: int32
-                  minimum: 1
+                  minimum: 0
                   maximum: 32767
                 minCoveredSpaces:
                   type: integer
@@ -1038,9 +1038,11 @@ paths:
             minimum: 1
         - name: mlsNumber
           in: query
-          description: If specified, returns only matches for the listing with this mlsNumber.
+          description: If specified, returns only matches for the listings with these mlsNumbers. Repeat the parameter to supply multiple values.
           schema:
-            type: string
+            type: array
+            items:
+              type: string
         - name: liked
           in: query
           description: If true filters search matches that were liked, if false filters search matches that were disliked. If not specified, returns all search matches.

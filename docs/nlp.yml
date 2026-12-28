@@ -25,12 +25,13 @@ paths:
       parameters:
         - name: nlpVersion
           in: query
-          description: NLP Model version
+          deprecated: true
+          description: "Deprecated: this parameter is ignored. All prompts are processed by version 4 of the NLP model, whichever value is supplied."
           required: false
           schema:
             type: string
-            default: "3"
-            enum: ["1", "2", "3"]
+            default: "4"
+            enum: ["1", "2", "3", "4"]
       requestBody:
         required: true
         content:
@@ -307,7 +308,7 @@ components:
         url:
           type: string
           description: Formatted GET /listings URL ready for use.
-          example: "https://api.repliers.io/listings?area=Toronto&city=Toronto&propertyType=Condo%20Apt&minBeds=1&neighborhood=Annex&garage=Underground"
+          example: "https://api.repliers.io/listings?area=Toronto&city=Toronto&propertyType=Condo%20Apt&minBedrooms=1&neighborhood=Annex&garage=Underground"
         body:
           type: object
           description: Formatted POST /listings body ready for use.

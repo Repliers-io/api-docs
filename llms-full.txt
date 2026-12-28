@@ -679,12 +679,6 @@ Use this endpoint to get details about a specific building by its address key. T
 
 This endpoint translates natural language search queries into structured API requests for the Repliers listings endpoint. For example, the prompt `find me properties in new york`` would be converted to the equivalent API call: https://api.repliers.io/listings?city=New York
 
-**Query Parameters:**
-
-| Name | Type | Description |
-|---|---|---|
-| nlpVersion | string enum: 1, 2, 3 default: 3 | NLP Model version |
-
 **Request Body:**
 
 | Field | Type | Required | Description |
@@ -1448,7 +1442,7 @@ Use this endpoint to lookup matches across all saved searches in your account, o
 | startDate | string (date-time) | If specified filters matches whose match date is >= the supplied value. Format: YYYY-MM-DDTHH:mm:ss.sssZ |
 | endDate | string (date-time) | If specified filters matches whose match date is YYYY-MM-DDTHH:mm:ss.sssZ |
 | matchId | integer (int32) | If specified, returns only the match with this matchId. |
-| mlsNumber | string | If specified, returns only matches for the listing with this mlsNumber. |
+| mlsNumber | array[string] | If specified, returns only matches for the listings with these mlsNumbers. Repeat the parameter to supply multiple values. |
 | liked | boolean | If true filters search matches that were liked, if false filters search matches that were disliked. If not specified, returns all search matches. |
 | viewed | boolean | If true filters search matches that the client has viewed, if false filters search matches that have not been viewed. If not specified, returns all search matches. |
 
@@ -1832,7 +1826,7 @@ Returns a list of properties that a client has favorited. Results can be filtere
 | lat | number (float) | Accepts a value for latitude. Can be used only for sorting with `distanceAsc` or `distanceDesc`. Must be used with `long`. |
 | long | number (float) | Accepts a value for longitude. Can be used only for sorting with `distanceAsc` or `distanceDesc`. Must be used with `lat`. |
 | pretty | boolean | If true, returns the response in a human-readable formatted JSON. |
-| sortBy | string enum: createdOnDesc, updatedOnDesc, createdOnAsc, updatedOnAsc, soldDateAsc, soldDateDesc, soldPriceAsc, soldPriceDesc, listPriceAsc, listPriceDesc, bedsAsc, bedsDesc, bathsDesc, bathsAsc, yearBuiltDesc, yearBuiltAsc, random, distanceAsc, distanceDesc, closedDateAsc, closedDateDesc, sqftAsc, sqftDesc, repliersUpdatedOnDesc, repliersUpdatedOnAsc, statusAscListDateAsc, statusAscListDateDesc, statusAscListPriceAsc, statusAscListPriceDesc, qualityAsc, qualityDesc, listPricePerSqFtAsc, listPricePerSqFtDesc, soldPricePerSqFtAsc, soldPricePerSqFtDesc | The attribute that the favorites will be sorted by. Note, `distanceAsc` and `distanceDesc` must be used in combination with `lat`, `long` parameters. Default is `updatedOnDesc`. |
+| sortBy | string enum: createdOnDesc, updatedOnDesc, createdOnAsc, updatedOnAsc, soldDateAsc, soldDateDesc, soldPriceAsc, soldPriceDesc, listPriceAsc, listPriceDesc, bedsAsc, bedsDesc, bathsDesc, bathsAsc, yearBuiltDesc, yearBuiltAsc, random, distanceAsc, distanceDesc, closedDateAsc, closedDateDesc, sqftAsc, sqftDesc, repliersUpdatedOnDesc, repliersUpdatedOnAsc, statusAscListDateAsc, statusAscListDateDesc, statusAscListPriceAsc, statusAscListPriceDesc, qualityAsc, qualityDesc, listPricePerSqFtAsc, listPricePerSqFtDesc, soldPricePerSqFtAsc, soldPricePerSqFtDesc | The attribute that the favorites will be sorted by. Note, `distanceAsc` and `distanceDesc` must be used in combination with `lat`, `long` parameters. If not specified, favorites are ordered by `mlsNumber` ascending. |
 
 **Response (200):**
 

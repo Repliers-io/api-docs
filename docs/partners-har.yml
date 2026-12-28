@@ -108,7 +108,7 @@ paths:
   /partners/har/showingsmart/logs:
     get:
       summary: Get ShowingSmart showing logs
-      description: Returns ShowingSmart showing records, including scheduling details, the showing agent's contact information, and any feedback left after the showing. Requires an API key configured for the HAR integration with a broker code. Agent-scoped keys are always constrained to at least one of the listing or showing agent axes.
+      description: Returns ShowingSmart showing records grouped by listing, including scheduling details, the showing agent's contact information, and any feedback left after the showing. Requires an API key configured for the HAR integration with a broker code. Agent-scoped keys are always constrained to at least one of the listing or showing agent axes.
       operationId: get-har-showingsmart-logs
       x-internal: true
       parameters:
@@ -144,7 +144,7 @@ paths:
             maxLength: 100
         - name: sortBy
           in: query
-          description: "Sorts results by a column, optionally with a direction suffix of :asc or :desc. Defaults to :asc when omitted. Allowed columns: listingkey, showingId, saComments, showingDate, showingStartTime, showingEndTime, showingType, showingStatus, saAgentkey, saCellPhone, saEmail, saOfficeName, saOfficekey, feedbackText, laAgentkey, laCellPhone, laEmail, laOfficeName, laOfficekey."
+          description: "Sorts results by a column, optionally with a direction suffix of :asc or :desc. The direction defaults to :asc when omitted. If sortBy is not specified, results are sorted by showingDate:desc. Allowed columns: listingkey, showingId, saComments, showingDate, showingStartTime, showingEndTime, showingType, showingStatus, saAgentkey, saCellPhone, saEmail, saOfficeName, saOfficekey, feedbackText, laAgentkey, laCellPhone, laEmail, laOfficeName, laOfficekey."
           schema:
             type: string
             pattern: "^(listingkey|showingId|saComments|showingDate|showingStartTime|showingEndTime|showingType|showingStatus|saAgentkey|saCellPhone|saEmail|saOfficeName|saOfficekey|feedbackText|laAgentkey|laCellPhone|laEmail|laOfficeName|laOfficekey)(:(asc|desc))?$"
@@ -185,79 +185,86 @@ paths:
                     description: Number of records skipped before this page of results.
                   data:
                     type: array
+                    description: Showings grouped by listing, one item per MLS number. The total, limit and offset values count individual showings, not groups, so a listing's showings can be split across pages.
                     items:
                       type: object
                       properties:
-                        listingkey:
-                          type: integer
-                          description: HAR internal identifier of the listing.
-                        listagentAgentkey:
+                        mlsNumber:
                           type: string
-                          deprecated: true
-                          description: "Deprecated: use laAgentkey instead. Board agent key of the listing agent, duplicated from laAgentkey. Not sortable."
-                        listofficeOfficekey:
-                          type: string
-                          deprecated: true
-                          description: "Deprecated: use laOfficekey instead. Board office key of the listing office, duplicated from laOfficekey. Not sortable."
-                        showingId:
-                          type: integer
-                          description: Unique identifier of the showing.
-                        showingDate:
-                          type: string
-                          format: date
-                          description: Date the showing was scheduled for.
-                        showingStartTime:
-                          type: string
-                          format: date-time
-                          description: Scheduled start of the showing window.
-                        showingEndTime:
-                          type: string
-                          format: date-time
-                          description: Scheduled end of the showing window.
-                        showingType:
-                          type: string
-                          description: HAR showing type code, for example SHOWG for a showing, INSPT for an inspection or WALKT for a walkthrough.
-                        showingStatus:
-                          type: string
-                          description: HAR showing status code, for example SETUP, CONFM for confirmed, UNCFM for unconfirmed, ALTER for altered or CANCL for cancelled.
-                        laAgentkey:
-                          type: string
-                          description: Board agent key of the listing agent.
-                        laCellPhone:
-                          type: string
-                          description: Cell phone number of the listing agent.
-                        laEmail:
-                          type: string
-                          description: Email address of the listing agent.
-                        laOfficeName:
-                          type: string
-                          description: Name of the listing agent's office.
-                        laOfficekey:
-                          type: string
-                          description: Board office key of the listing agent's office.
-                        saComments:
-                          type: string
-                          description: Comments left by the showing agent when booking.
-                        saAgentkey:
-                          type: string
-                          description: Board agent key of the showing agent.
-                        saCellPhone:
-                          type: string
-                          description: Cell phone number of the showing agent.
-                        saEmail:
-                          type: string
-                          description: Email address of the showing agent.
-                        saOfficeName:
-                          type: string
-                          description: Name of the showing agent's office.
-                        saOfficekey:
-                          type: string
-                          description: Board office key of the showing agent's office.
-                        feedbackText:
-                          type:
-                            - string
-                            - "null"
-                          description: Feedback left after the showing, or null if none was submitted.
+                          description: MLS number of the listing.
+                        logs:
+                          type: array
+                          description: The individual showings for this listing.
+                          items:
+                            type: object
+                            properties:
+                                listagentAgentkey:
+                                  type: string
+                                  deprecated: true
+                                  description: "Deprecated: use laAgentkey instead. Board agent key of the listing agent, duplicated from laAgentkey. Not sortable."
+                                listofficeOfficekey:
+                                  type: string
+                                  deprecated: true
+                                  description: "Deprecated: use laOfficekey instead. Board office key of the listing office, duplicated from laOfficekey. Not sortable."
+                                showingId:
+                                  type: integer
+                                  description: Unique identifier of the showing.
+                                showingDate:
+                                  type: string
+                                  format: date
+                                  description: Date the showing was scheduled for.
+                                showingStartTime:
+                                  type: string
+                                  format: date-time
+                                  description: Scheduled start of the showing window.
+                                showingEndTime:
+                                  type: string
+                                  format: date-time
+                                  description: Scheduled end of the showing window.
+                                showingType:
+                                  type: string
+                                  description: HAR showing type code, for example SHOWG for a showing, INSPT for an inspection or WALKT for a walkthrough.
+                                showingStatus:
+                                  type: string
+                                  description: HAR showing status code, for example SETUP, CONFM for confirmed, UNCFM for unconfirmed, ALTER for altered or CANCL for cancelled.
+                                laAgentkey:
+                                  type: string
+                                  description: Board agent key of the listing agent.
+                                laCellPhone:
+                                  type: string
+                                  description: Cell phone number of the listing agent.
+                                laEmail:
+                                  type: string
+                                  description: Email address of the listing agent.
+                                laOfficeName:
+                                  type: string
+                                  description: Name of the listing agent's office.
+                                laOfficekey:
+                                  type: string
+                                  description: Board office key of the listing agent's office.
+                                saComments:
+                                  type: string
+                                  description: Comments left by the showing agent when booking.
+                                saAgentkey:
+                                  type: string
+                                  description: Board agent key of the showing agent.
+                                saCellPhone:
+                                  type: string
+                                  description: Cell phone number of the showing agent.
+                                saEmail:
+                                  type: string
+                                  description: Email address of the showing agent.
+                                saOfficeName:
+                                  type: string
+                                  description: Name of the showing agent's office.
+                                saOfficekey:
+                                  type: string
+                                  description: Board office key of the showing agent's office.
+                                feedbackText:
+                                  type:
+                                    - string
+                                    - "null"
+                                  description: Feedback left after the showing, or null if none was submitted.
         "400":
           $ref: components.yml#/components/responses/BadRequest
         "401":

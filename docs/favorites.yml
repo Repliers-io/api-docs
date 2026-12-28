@@ -169,7 +169,7 @@ paths:
             type: boolean
         - name: sortBy
           in: query
-          description: The attribute that the favorites will be sorted by. Note, `distanceAsc` and `distanceDesc` must be used in combination with `lat`, `long` parameters. Default is `updatedOnDesc`.
+          description: The attribute that the favorites will be sorted by. Note, `distanceAsc` and `distanceDesc` must be used in combination with `lat`, `long` parameters. If not specified, favorites are ordered by `mlsNumber` ascending.
           schema:
             type: string
             enum:
